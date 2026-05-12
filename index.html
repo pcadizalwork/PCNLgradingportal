@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GradeBook — Online Grading Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════
+   RESET & ROOT VARIABLES
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0b0a;
+  --bg-card:#161411;
+  --bg-input:#1e1b16;
+  --bg-hover:#252118;
+  --border:#2a2720;
+  --border-md:#38342b;
+  --amber:#d4922a;
+  --amber-lt:#f0ad48;
+  --amber-dk:#9a6a1a;
+  --cream:#f0e6ce;
+  --text:#e2d8c4;
+  --muted:#7a7060;
+  --dim:#454035;
+  --green:#4caf7d;
+  --red:#e05c5c;
+  --blue:#6baed6;
+  --radius:8px;
+  --radius-lg:12px;
+  --shadow:0 8px 32px rgba(0,0,0,0.6);
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Grid texture */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(212,146,42,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(212,146,42,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;z-index:0;
+}
+
+/* ═══════════════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════════════ */
+h1,h2,h3,h4{font-family:'Playfair Display',serif;color:var(--cream)}
+a{color:var(--amber-lt);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ═══════════════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════════════ */
+.page{display:none;position:relative;z-index:1;min-height:100vh;animation:fadeUp .35s ease}
+.page.active{display:block}
+.page.flex-center{display:none;align-items:center;justify-content:center}
+.page.flex-center.active{display:flex}
+
+/* ═══════════════════════════════════════════════════
+   TOP NAV
+═══════════════════════════════════════════════════ */
+.topnav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:56px;
+  background:var(--bg-card);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+}
+.brand{
+  font-family:'Playfair Display',serif;font-size:1.1rem;
+  color:var(--amber);display:flex;align-items:center;gap:9px;
+}
+.brand-icon{
+  width:26px;height:26px;background:var(--amber);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--bg);flex-shrink:0;
+}
+.nav-right{display:flex;align-items:center;gap:12px;font-size:0.8rem}
+.user-pill{
+  background:var(--bg-input);border:1px solid var(--border);
+  border-radius:20px;padding:3px 12px;color:var(--muted);
+}
+.user-pill strong{color:var(--amber-lt)}
+
+/* ═══════════════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════════════ */
+.login-wrap{width:100%;max-width:400px;padding:24px}
+.login-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:44px 36px;box-shadow:var(--shadow);
+}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .icon{
+  width:52px;height:52px;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--amber),var(--amber-dk));
+  border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;box-shadow:0 6px 20px rgba(212,146,42,.3);
+}
+.login-logo h1{font-size:1.5rem;margin-bottom:3px}
+.login-logo p{color:var(--muted);font-size:.82rem}
+
+/* Tabs */
+.tabs{
+  display:flex;gap:0;background:var(--bg-input);
+  border-radius:var(--radius);padding:3px;margin-bottom:24px;
+}
+.tab-btn{
+  flex:1;padding:7px;background:none;border:none;
+  border-radius:6px;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;
+  cursor:pointer;transition:all .2s;
+}
+.tab-btn.active{background:var(--bg-card);color:var(--amber-lt);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+
+/* Forms */
+.form-group{margin-bottom:16px}
+.form-group label{
+  display:block;font-size:.72rem;font-weight:500;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;
+}
+.form-group input,.form-group select{
+  width:100%;background:var(--bg-input);border:1px solid var(--border);
+  border-radius:var(--radius);padding:9px 12px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.875rem;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.form-group input:focus,.form-group select:focus{
+  border-color:var(--amber-dk);
+  box-shadow:0 0 0 3px rgba(212,146,42,.1);
+}
+.form-group input::placeholder{color:var(--dim)}
+
+/* Demo hint */
+.demo-hint{
+  margin-top:16px;padding:12px;background:var(--bg-input);
+  border:1px solid var(--border);border-radius:var(--radius);
+}
+.demo-hint p{font-size:.75rem;color:var(--text);line-height:1.8}
+.demo-hint .hint-label{
+  font-size:.7rem;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:5px;
+}
+.demo-hint strong{color:var(--amber-lt)}
+
+/* ═══════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border:none;border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;
+  cursor:pointer;transition:all .2s;text-decoration:none;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--amber),var(--amber-dk));
+  color:#0c0b0a;font-weight:600;width:100%;padding:11px;
+  font-size:.9rem;box-shadow:0 3px 14px rgba(212,146,42,.22);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(212,146,42,.32)}
+.btn-primary:active{transform:none}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-secondary{
+  background:var(--bg-input);border:1px solid var(--border);
+  color:var(--text);
+}
+.btn-secondary:hover{border-color:var(--amber-dk);color:var(--amber-lt)}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+.btn-save{
+  background:rgba(76,175,125,.15);border:1px solid rgba(76,175,125,.3);
+  color:#6de0a0;
+}
+.btn-save:hover{background:rgba(76,175,125,.25)}
+.btn-logout{
+  background:none;border:1px solid var(--border);
+  color:var(--muted);padding:5px 12px;font-size:.78rem;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* ═══════════════════════════════════════════════════
+   ALERTS
+═══════════════════════════════════════════════════ */
+.alert{
+  padding:9px 13px;border-radius:var(--radius);font-size:.82rem;
+  margin-bottom:16px;display:flex;align-items:center;gap:7px;
+  animation:fadeIn .25s ease;
+}
+.alert-error{background:rgba(224,92,92,.1);border:1px solid rgba(224,92,92,.25);color:#e88}
+.alert-success{background:rgba(76,175,125,.1);border:1px solid rgba(76,175,125,.25);color:#6de0a0}
+.alert-info{background:rgba(212,146,42,.08);border:1px solid rgba(212,146,42,.2);color:var(--amber-lt)}
+.alert-hidden{display:none!important}
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD LAYOUT
+═══════════════════════════════════════════════════ */
+.dashboard{max-width:1100px;margin:0 auto;padding:28px 20px}
+.dash-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:12px;
+}
+.dash-header h2{font-size:1.6rem;margin-bottom:2px}
+.dash-header p{color:var(--muted);font-size:.85rem}
+
+/* Stats */
+.stats-row{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin-bottom:24px;
+}
+.stat-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px 18px;
+  animation:fadeUp .4s ease both;
+}
+.stat-card:nth-child(1){animation-delay:.05s}
+.stat-card:nth-child(2){animation-delay:.1s}
+.stat-card:nth-child(3){animation-delay:.15s}
+.stat-card:nth-child(4){animation-delay:.2s}
+.stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.stat-value{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--amber-lt);line-height:1}
+.stat-sub{font-size:.72rem;color:var(--dim);margin-top:3px}
+
+/* Card */
+.card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin-bottom:20px;overflow:hidden;
+  animation:fadeUp .45s ease both;
+}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 18px;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:10px;
+}
+.card-header h3{font-size:.9rem;font-family:'DM Sans',sans-serif;font-weight:600;color:var(--cream)}
+.card-body{padding:18px}
+
+/* ═══════════════════════════════════════════════════
+   UPLOAD ZONE
+═══════════════════════════════════════════════════ */
+.upload-zone{
+  border:2px dashed var(--border-md);border-radius:var(--radius);
+  padding:32px;text-align:center;cursor:pointer;
+  transition:all .2s;
+}
+.upload-zone:hover,.upload-zone.drag{
+  border-color:var(--amber-dk);background:rgba(212,146,42,.04);
+}
+.upload-icon{font-size:2.2rem;margin-bottom:8px}
+.upload-zone p{color:var(--muted);font-size:.85rem}
+.upload-zone strong{color:var(--amber-lt)}
+.upload-zone small{display:block;font-size:.72rem;color:var(--dim);margin-top:5px}
+#fileInput{display:none}
+.upload-actions{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.upload-actions span{font-size:.8rem;color:var(--muted)}
+
+/* ═══════════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════════ */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+thead tr{border-bottom:1px solid var(--border)}
+thead th{
+  padding:9px 13px;text-align:left;
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);font-weight:500;white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg-hover)}
+tbody td{padding:10px 13px;color:var(--text)}
+
+/* Grade badges */
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:38px;padding:2px 9px;border-radius:20px;
+  font-size:.76rem;font-weight:600;
+}
+.ba{background:rgba(76,175,125,.14);color:#6de0a0;border:1px solid rgba(76,175,125,.22)}
+.bb{background:rgba(212,146,42,.14);color:var(--amber-lt);border:1px solid rgba(212,146,42,.22)}
+.bc{background:rgba(107,174,214,.14);color:#8ec4e8;border:1px solid rgba(107,174,214,.22)}
+.bd{background:rgba(224,92,92,.12);color:#e88;border:1px solid rgba(224,92,92,.22)}
+
+/* Grade input */
+.grade-input{
+  width:65px;background:var(--bg-input);
+  border:1px solid var(--amber-dk);border-radius:4px;
+  padding:3px 7px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.83rem;outline:none;
+}
+.grade-input:focus{box-shadow:0 0 0 2px rgba(212,146,42,.15)}
+
+/* ═══════════════════════════════════════════════════
+   FILTER BAR
+═══════════════════════════════════════════════════ */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-bar input,.filter-bar select{
+  background:var(--bg-input);border:1px solid var(--border);
+  border-radius:var(--radius);padding:6px 10px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;
+  outline:none;transition:border-color .2s;
+}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--amber-dk)}
+.filter-bar input{min-width:180px}
+
+/* ═══════════════════════════════════════════════════
+   STUDENT REPORT CARD
+═══════════════════════════════════════════════════ */
+.report-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:14px;
+}
+.subject-tile{
+  background:var(--bg-input);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;text-align:center;
+  animation:fadeUp .4s ease both;
+}
+.subject-tile:nth-child(1){animation-delay:.05s}
+.subject-tile:nth-child(2){animation-delay:.1s}
+.subject-tile:nth-child(3){animation-delay:.15s}
+.subject-tile:nth-child(4){animation-delay:.2s}
+.tile-name{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
+.tile-grade{font-family:'Playfair Display',serif;font-size:2.6rem;line-height:1;margin-bottom:5px}
+.tile-letter{font-size:.76rem;font-weight:600;padding:2px 10px;border-radius:12px}
+.progress-bar{height:4px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* ═══════════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════════ */
+.empty{text-align:center;padding:40px 20px;color:var(--dim)}
+.empty .eicon{font-size:2.5rem;margin-bottom:10px}
+.empty p{font-size:.85rem}
+
+/* ═══════════════════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════════════════ */
+.spinner{
+  display:inline-block;width:15px;height:15px;
+  border:2px solid rgba(212,146,42,.2);
+  border-top-color:var(--amber);border-radius:50%;
+  animation:spin .7s linear infinite;vertical-align:middle;
+}
+
+/* ═══════════════════════════════════════════════════
+   MODAL (CSV preview)
+═══════════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  display:none;align-items:center;justify-content:center;z-index:200;
+  padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg-card);border:1px solid var(--border-md);
+  border-radius:var(--radius-lg);width:100%;max-width:560px;
+  max-height:85vh;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:var(--shadow);animation:fadeUp .25s ease;
+}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+}
+.modal-header h3{font-size:.95rem;font-family:'DM Sans',sans-serif;font-weight:600;color:var(--cream)}
+.modal-close{
+  background:none;border:none;color:var(--muted);font-size:1.2rem;
+  cursor:pointer;line-height:1;padding:2px 6px;border-radius:4px;
+}
+.modal-close:hover{background:var(--bg-hover);color:var(--text)}
+.modal-body{padding:18px;overflow-y:auto}
+.modal-footer{
+  padding:12px 18px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+
+/* ═══════════════════════════════════════════════════
+   PROFILE MODAL
+═══════════════════════════════════════════════════ */
+.profile-avatar{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),var(--amber-dk));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:1.5rem;
+  color:var(--bg);margin:0 auto 6px;
+  box-shadow:0 4px 16px rgba(212,146,42,.3);
+  transition:transform .2s;
+  cursor:default;user-select:none;
+}
+.profile-avatar:hover{transform:scale(1.06)}
+.profile-name-display{
+  text-align:center;font-size:.95rem;font-weight:600;
+  color:var(--cream);margin-bottom:2px;
+}
+.profile-role-badge{
+  display:block;text-align:center;font-size:.7rem;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--amber-lt);
+  margin-bottom:20px;
+}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.profile-field-group{margin-bottom:14px}
+.profile-field-group label{
+  display:block;font-size:.68rem;font-weight:500;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;
+}
+.profile-field-group input{
+  width:100%;background:var(--bg-input);border:1px solid var(--border);
+  border-radius:var(--radius);padding:8px 11px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.profile-field-group input:focus{
+  border-color:var(--amber-dk);
+  box-shadow:0 0 0 3px rgba(212,146,42,.1);
+}
+.profile-field-group input::placeholder{color:var(--dim)}
+.profile-field-group .field-hint{
+  font-size:.68rem;color:var(--dim);margin-top:4px;
+}
+.profile-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn-profile{
+  background:none;border:none;color:var(--muted);
+  font-size:.78rem;cursor:pointer;display:flex;align-items:center;gap:5px;
+  padding:4px 8px;border-radius:5px;transition:all .15s;
+}
+.btn-profile:hover{background:var(--bg-hover);color:var(--amber-lt)}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:300;
+  background:var(--bg-card);border:1px solid var(--border-md);
+  border-radius:var(--radius);padding:10px 16px;
+  font-size:.82rem;color:var(--text);box-shadow:var(--shadow);
+  display:none;align-items:center;gap:8px;max-width:320px;
+  animation:slideIn .25s ease;
+}
+#toast.show{display:flex}
+#toast.t-success{border-left:3px solid var(--green);color:#6de0a0}
+#toast.t-error{border-left:3px solid var(--red);color:#e88}
+
+/* ═══════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media(max-width:600px){
+  .login-card{padding:28px 20px}
+  .dashboard{padding:16px}
+  .topnav{padding:0 14px}
+  .card-body{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 1: LOGIN
+═══════════════════════════════════════════════ -->
+<div id="page-login" class="page flex-center active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="icon">🎓</div>
+        <h1>GradeBook</h1>
+        <p>Academic Grading Portal</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-teacher" onclick="switchTab('teacher')">Teacher</button>
+        <button class="tab-btn" id="tab-student" onclick="switchTab('student')">Student</button>
+      </div>
+
+      <div id="login-alert" class="alert alert-hidden"></div>
+
+      <div class="form-group">
+        <label id="uname-label">Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()">Sign In</button>
+
+      <div class="demo-hint">
+        <div class="hint-label">Demo credentials</div>
+        <div id="hint-teacher">
+          <p>Username: <strong>teacher</strong> &nbsp;|&nbsp; Password: <strong>teach123</strong></p>
+        </div>
+        <div id="hint-student" style="display:none">
+          <p>IDs: <strong>STU001</strong> <strong>STU002</strong> <strong>STU003</strong></p>
+          <p>Passwords: <strong>pass001</strong> <strong>pass002</strong> <strong>pass003</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 2: TEACHER DASHBOARD
+═══════════════════════════════════════════════ -->
+<div id="page-teacher" class="page">
+  <nav class="topnav">
+    <div class="brand"><div class="brand-icon">🎓</div>GradeBook</div>
+    <div class="nav-right">
+      <button class="btn-profile" onclick="openProfileModal()" title="Edit profile" style="padding:0;display:flex;align-items:center;gap:7px;background:var(--bg-input);border:1px solid var(--border);border-radius:20px;padding:3px 12px 3px 4px;cursor:pointer">
+        <div id="t-avatar-nav" style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-dk));display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--bg);font-weight:700;flex-shrink:0">T</div>
+        <span id="t-username" style="color:var(--amber-lt);font-size:.8rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
+        <span style="font-size:.6rem;color:var(--muted)">✏</span>
+      </button>
+      <button class="btn btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="dashboard">
+    <div class="dash-header">
+      <div>
+        <h2>Teacher Dashboard</h2>
+        <p>Upload grades, edit records, monitor class performance.</p>
+      </div>
+    </div>
+
+    <div id="t-alert" class="alert alert-hidden" style="margin-bottom:16px"></div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Students</div><div class="stat-value" id="s-students">—</div></div>
+      <div class="stat-card"><div class="stat-label">Records</div><div class="stat-value" id="s-records">—</div></div>
+      <div class="stat-card"><div class="stat-label">Class Avg</div><div class="stat-value" id="s-avg">—</div></div>
+      <div class="stat-card"><div class="stat-label">Pass Rate</div><div class="stat-value" id="s-pass">—</div><div class="stat-sub">≥ 75</div></div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📤 Upload CSV Spreadsheet</h3>
+        <a href="#" onclick="downloadSampleCSV();return false" style="font-size:.78rem;color:var(--amber-lt)">⬇ Sample CSV</a>
+      </div>
+      <div class="card-body">
+        <div class="upload-zone" id="upload-zone"
+             onclick="document.getElementById('fileInput').click()"
+             ondragover="onDragOver(event)"
+             ondragleave="onDragLeave(event)"
+             ondrop="onDrop(event)">
+          <div class="upload-icon">📊</div>
+          <p>Drag & drop a <strong>CSV file</strong>, or <strong>click to browse</strong></p>
+          <small>Columns: Student ID, Name, Subject, Grade, Password (optional)</small>
+        </div>
+        <input type="file" id="fileInput" accept=".csv" onchange="onFileSelect(event)"/>
+        <div class="upload-actions" id="upload-actions" style="display:none">
+          <span id="file-name"></span>
+          <button class="btn btn-secondary btn-sm" onclick="previewCSV()">Preview</button>
+          <button class="btn btn-save btn-sm" onclick="processCSV()" id="process-btn">Upload &amp; Save</button>
+          <button class="btn btn-sm" style="background:none;border:none;color:var(--muted);cursor:pointer" onclick="clearFile()">✕ Clear</button>
+        </div>
+        <div id="upload-result" style="display:none;margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- Grades Table Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 All Student Grades</h3>
+        <div class="filter-bar">
+          <input type="text" id="search-input" placeholder="Search name or ID…" oninput="renderTeacherTable()"/>
+          <select id="subject-filter" onchange="renderTeacherTable()">
+            <option value="">All Subjects</option>
+          </select>
+          <button class="btn btn-save btn-sm" id="save-all-btn" style="display:none" onclick="saveAllEdits()">💾 Save All</button>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Subject</th>
+                <th>Grade</th>
+                <th>Letter</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage Students Card -->
+    <div class="card" style="animation-delay:.1s">
+      <div class="card-header">
+        <h3>👥 Manage Student Logins</h3>
+        <span style="font-size:.75rem;color:var(--muted)">Set or reset individual passwords</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Password Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="students-mgmt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 3: STUDENT DASHBOARD
+═══════════════════════════════════════════════ -->
+<div id="page-student" class="page">
+  <nav class="topnav">
+    <div class="brand"><div class="brand-icon">🎓</div>GradeBook</div>
+    <div class="nav-right">
+      <span class="user-pill">Student: <strong id="s-username">—</strong> &nbsp;|&nbsp; <strong id="s-studentid">—</strong></span>
+      <button class="btn btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="dashboard">
+    <div class="dash-header">
+      <div>
+        <h2 id="s-page-title">My Grades</h2>
+        <p>Your personal report card. Read-only view.</p>
+      </div>
+    </div>
+
+    <!-- Student Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Average</div><div class="stat-value" id="ss-avg">—</div></div>
+      <div class="stat-card"><div class="stat-label">Subjects</div><div class="stat-value" id="ss-subjects">—</div></div>
+      <div class="stat-card"><div class="stat-label">Highest</div><div class="stat-value" id="ss-high">—</div></div>
+      <div class="stat-card"><div class="stat-label">Standing</div><div class="stat-value" id="ss-standing" style="font-size:1.1rem">—</div></div>
+    </div>
+
+    <!-- Tiles -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📚 Subject Overview</h3>
+        <span style="font-size:.75rem;color:var(--muted)">Current Term</span>
+      </div>
+      <div class="card-body">
+        <div class="report-grid" id="report-grid"></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-header"><h3>📋 Grade Details</h3></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Subject</th><th>Grade</th><th>Letter</th><th>Progress</th></tr>
+            </thead>
+            <tbody id="student-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align:center;color:var(--dim);font-size:.72rem;padding:12px 0">
+      🔒 You are viewing only your own data. Grades are managed by your teacher.
+    </p>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     RESET STUDENT PASSWORD MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3>Set Student Password</h3>
+      <button class="modal-close" onclick="closeResetModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px;background:var(--bg-input);border-radius:var(--radius);border:1px solid var(--border)">
+        <div id="rm-avatar" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-dk));display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--bg);font-weight:700;flex-shrink:0">S</div>
+        <div>
+          <div id="rm-name" style="font-weight:600;font-size:.9rem;color:var(--cream)">—</div>
+          <div id="rm-id" style="font-size:.75rem;color:var(--muted)">—</div>
+        </div>
+      </div>
+      <div class="profile-field-group">
+        <label>New Password</label>
+        <input type="password" id="rm-pass" placeholder="Enter new password (min. 4 chars)" autocomplete="new-password"
+               onkeydown="if(event.key==='Enter')document.getElementById('rm-confirm').focus()"/>
+        <div class="field-hint">Student will use this to log in. Share it with them securely.</div>
+      </div>
+      <div class="profile-field-group">
+        <label>Confirm Password</label>
+        <input type="password" id="rm-confirm" placeholder="Re-enter password" autocomplete="new-password"
+               onkeydown="if(event.key==='Enter')saveResetPassword()"/>
+      </div>
+      <div id="rm-alert" class="alert alert-hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeResetModal()">Cancel</button>
+      <button class="btn btn-save btn-sm" onclick="saveResetPassword()">🔑 Set Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     DELETE STUDENT CONFIRMATION MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <h3 style="color:#e88">Delete Student</h3>
+      <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Student info -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px;background:var(--bg-input);border-radius:var(--radius);border:1px solid var(--border)">
+        <div id="dm-avatar" style="width:38px;height:38px;border-radius:50%;background:rgba(224,92,92,.15);border:1px solid rgba(224,92,92,.25);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#e88;font-weight:700;flex-shrink:0">S</div>
+        <div>
+          <div id="dm-name" style="font-weight:600;font-size:.9rem;color:var(--cream)">—</div>
+          <div id="dm-id" style="font-size:.75rem;color:var(--muted)">—</div>
+        </div>
+      </div>
+      <!-- Warning -->
+      <div style="background:rgba(224,92,92,.08);border:1px solid rgba(224,92,92,.2);border-radius:var(--radius);padding:12px;margin-bottom:16px">
+        <p style="font-size:.82rem;color:#e88;font-weight:600;margin-bottom:4px">⚠️ This action cannot be undone.</p>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.5">Deleting this student will remove their login account and <strong style="color:var(--text)" id="dm-grade-count">all their grade records</strong>.</p>
+      </div>
+      <!-- Type-to-confirm -->
+      <div class="profile-field-group">
+        <label>Type the Student ID to confirm</label>
+        <input type="text" id="dm-confirm-input" placeholder="" autocomplete="off" oninput="checkDeleteConfirm()"/>
+      </div>
+      <div id="dm-alert" class="alert alert-hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-sm" id="dm-confirm-btn" disabled
+              style="background:rgba(224,92,92,.15);border:1px solid rgba(224,92,92,.3);color:#e88;opacity:.4;cursor:not-allowed"
+              onclick="confirmDelete()">Delete Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PROFILE SETTINGS MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>Profile Settings</h3>
+      <button class="modal-close" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Avatar + current name display -->
+      <div class="profile-avatar" id="pm-avatar">T</div>
+      <div class="profile-name-display" id="pm-name-display">—</div>
+      <span class="profile-role-badge">Teacher</span>
+
+      <!-- Display Name -->
+      <div class="profile-field-group">
+        <label>Display Name</label>
+        <input type="text" id="pm-name" placeholder="e.g. Ms. Rivera" maxlength="60"/>
+        <div class="field-hint">This is the name shown across the portal.</div>
+      </div>
+
+      <div class="divider"></div>
+      <p style="font-size:.72rem;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Login credentials</p>
+
+      <!-- Username -->
+      <div class="profile-field-group">
+        <label>Username</label>
+        <input type="text" id="pm-username" placeholder="e.g. teacher" maxlength="40" autocomplete="off"/>
+      </div>
+
+      <!-- Change Password section -->
+      <div class="profile-field-group">
+        <label>New Password <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--dim)">(leave blank to keep current)</span></label>
+        <input type="password" id="pm-newpass" placeholder="Enter new password" autocomplete="new-password"/>
+      </div>
+      <div class="profile-field-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="pm-confirmpass" placeholder="Re-enter new password" autocomplete="new-password"/>
+      </div>
+
+      <div id="pm-alert" class="alert alert-hidden" style="margin-top:4px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeProfileModal()">Cancel</button>
+      <button class="btn btn-save btn-sm" onclick="saveProfile()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     CSV PREVIEW MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>CSV Preview</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="preview-content"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-save btn-sm" onclick="closeModal();processCSV()">Confirm Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════
+     APPLICATION LOGIC
+═══════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────────────────────────
+// DATA STORE
+// All passwords hashed via simple hash for demo (not bcrypt in browser).
+// In a real app this auth lives on the server.
+// ─────────────────────────────────────────────────────────────────
+
+// Simple hash (djb2) for demo only — NOT production-grade
+function hashPass(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33)^s.charCodeAt(i);return(h>>>0).toString(16)}
+
+const USERS=[
+  {id:'teacher1',username:'teacher',hash:hashPass('teach123'),role:'teacher',name:'Ms. Rivera'},
+  {id:'STU001',username:'STU001',hash:hashPass('pass001'),role:'student',name:'Alice Santos',hasCustomPassword:true},
+  {id:'STU002',username:'STU002',hash:hashPass('pass002'),role:'student',name:'Ben Cruz',hasCustomPassword:true},
+  {id:'STU003',username:'STU003',hash:hashPass('pass003'),role:'student',name:'Carla Reyes',hasCustomPassword:true},
+];
+
+let GRADES=[
+  {id:1,studentId:'STU001',studentName:'Alice Santos',subject:'Mathematics',grade:92},
+  {id:2,studentId:'STU001',studentName:'Alice Santos',subject:'Science',grade:88},
+  {id:3,studentId:'STU001',studentName:'Alice Santos',subject:'English',grade:95},
+  {id:4,studentId:'STU002',studentName:'Ben Cruz',subject:'Mathematics',grade:78},
+  {id:5,studentId:'STU002',studentName:'Ben Cruz',subject:'Science',grade:82},
+  {id:6,studentId:'STU002',studentName:'Ben Cruz',subject:'English',grade:74},
+  {id:7,studentId:'STU003',studentName:'Carla Reyes',subject:'Mathematics',grade:96},
+  {id:8,studentId:'STU003',studentName:'Carla Reyes',subject:'Science',grade:91},
+  {id:9,studentId:'STU003',studentName:'Carla Reyes',subject:'English',grade:89},
+];
+let nextId=10;
+
+// Session state
+let session={user:null};
+
+// Pending edits: {gradeId: newValue}
+let pendingEdits={};
+
+// Current CSV data waiting to be processed
+let pendingCSV=[];
+
+// ─────────────────────────────────────────────────────────────────
+// AUTH
+// ─────────────────────────────────────────────────────────────────
+
+let loginTab='teacher';
+
+function switchTab(tab){
+  loginTab=tab;
+  document.getElementById('tab-teacher').classList.toggle('active',tab==='teacher');
+  document.getElementById('tab-student').classList.toggle('active',tab==='student');
+  document.getElementById('uname-label').textContent=tab==='student'?'Student ID':'Username';
+  document.getElementById('login-username').placeholder=tab==='student'?'Enter your Student ID':'Enter your username';
+  document.getElementById('hint-teacher').style.display=tab==='teacher'?'':'none';
+  document.getElementById('hint-student').style.display=tab==='student'?'':'none';
+  hideAlert('login-alert');
+}
+
+function doLogin(){
+  const username=document.getElementById('login-username').value.trim();
+  const password=document.getElementById('login-password').value;
+  if(!username||!password){showAlert('login-alert','Please enter both fields.','error');return}
+
+  const user=USERS.find(u=>u.username===username);
+  if(!user||user.hash!==hashPass(password)||user.role!==loginTab){
+    showAlert('login-alert','Invalid credentials.','error');return;
+  }
+
+  session.user=user;
+  pendingEdits={};
+
+  if(user.role==='teacher'){
+    updateNavAvatar();
+    renderTeacherDashboard();
+    showPage('page-teacher');
+  } else {
+    document.getElementById('s-username').textContent=user.name;
+    document.getElementById('s-studentid').textContent=user.id;
+    document.getElementById('s-page-title').textContent=user.name+"'s Grades";
+    renderStudentDashboard();
+    showPage('page-student');
+  }
+
+  // Clear login fields
+  document.getElementById('login-username').value='';
+  document.getElementById('login-password').value='';
+  hideAlert('login-alert');
+}
+
+function doLogout(){
+  session.user=null;
+  pendingEdits={};
+  clearFile();
+  showPage('page-login');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PAGE NAVIGATION
+// ─────────────────────────────────────────────────────────────────
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.remove('active');
+    if(p.classList.contains('flex-center')) p.style.display='none';
+    else p.style.display='none';
+  });
+  const page=document.getElementById(id);
+  page.style.display='';
+  page.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// GRADE HELPERS
+// ─────────────────────────────────────────────────────────────────
+
+function gradeInfo(g){
+  if(g>=90)return{letter:'A',cls:'ba',color:'#6de0a0'};
+  if(g>=80)return{letter:'B',cls:'bb',color:'#f0ad48'};
+  if(g>=70)return{letter:'C',cls:'bc',color:'#8ec4e8'};
+  return{letter:'D',cls:'bd',color:'#e88'};
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TEACHER DASHBOARD
+// ─────────────────────────────────────────────────────────────────
+
+function renderTeacherDashboard(){
+  updateStats();
+  populateSubjectFilter();
+  renderTeacherTable();
+  renderStudentsMgmtTable();
+}
+
+function updateStats(){
+  const students=[...new Set(GRADES.map(g=>g.studentId))];
+  const total=GRADES.length;
+  const avg=total?(GRADES.reduce((s,g)=>s+g.grade,0)/total).toFixed(1):'—';
+  const pass=total?Math.round(GRADES.filter(g=>g.grade>=75).length/total*100)+'%':'—';
+  document.getElementById('s-students').textContent=students.length||'0';
+  document.getElementById('s-records').textContent=total||'0';
+  document.getElementById('s-avg').textContent=avg;
+  document.getElementById('s-pass').textContent=pass;
+}
+
+function populateSubjectFilter(){
+  const subjects=[...new Set(GRADES.map(g=>g.subject))].sort();
+  const sel=document.getElementById('subject-filter');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">All Subjects</option>';
+  subjects.forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s;o.textContent=s;
+    sel.appendChild(o);
+  });
+  sel.value=cur;
+}
+
+function renderTeacherTable(){
+  const search=document.getElementById('search-input').value.toLowerCase();
+  const subj=document.getElementById('subject-filter').value;
+
+  const rows=GRADES.filter(g=>{
+    const ms=!search||g.studentId.toLowerCase().includes(search)||g.studentName.toLowerCase().includes(search);
+    const mj=!subj||g.subject===subj;
+    return ms&&mj;
+  });
+
+  const tbody=document.getElementById('teacher-tbody');
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="eicon">🔍</div><p>No records match your filters.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML=rows.map(g=>{
+    const displayGrade=pendingEdits[g.id]!==undefined?pendingEdits[g.id]:g.grade;
+    const {letter,cls}=gradeInfo(displayGrade);
+    const isDirty=pendingEdits[g.id]!==undefined;
+    return `<tr data-id="${g.id}" ${isDirty?'style="background:rgba(212,146,42,.04)"':''}>
+      <td style="color:var(--muted);font-size:.78rem">${g.studentId}</td>
+      <td>${g.studentName}</td>
+      <td>${g.subject}</td>
+      <td>
+        <input class="grade-input" type="number" min="0" max="100"
+               value="${displayGrade}" data-id="${g.id}"
+               onchange="markEdit(${g.id},this.value)"
+               oninput="liveUpdateRow(${g.id},this.value)"/>
+      </td>
+      <td><span class="badge ${cls}" id="badge-${g.id}">${letter}</span></td>
+      <td><button class="btn btn-save btn-sm" onclick="saveSingle(${g.id})">Save</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function markEdit(id,val){
+  pendingEdits[id]=Number(val);
+  document.getElementById('save-all-btn').style.display=Object.keys(pendingEdits).length?'':'none';
+  // Highlight dirty row
+  const row=document.querySelector(`tr[data-id="${id}"]`);
+  if(row)row.style.background='rgba(212,146,42,.04)';
+}
+
+function liveUpdateRow(id,val){
+  const badge=document.getElementById(`badge-${id}`);
+  if(!badge)return;
+  const {letter,cls}=gradeInfo(Number(val));
+  badge.textContent=letter;
+  badge.className=`badge ${cls}`;
+}
+
+function saveSingle(id){
+  const input=document.querySelector(`input[data-id="${id}"]`);
+  if(!input)return;
+  const v=Number(input.value);
+  if(isNaN(v)||v<0||v>100){toast('Grade must be 0–100','error');return}
+  const idx=GRADES.findIndex(g=>g.id===id);
+  if(idx!==-1)GRADES[idx].grade=v;
+  delete pendingEdits[id];
+  const row=document.querySelector(`tr[data-id="${id}"]`);
+  if(row)row.style.background='';
+  document.getElementById('save-all-btn').style.display=Object.keys(pendingEdits).length?'':'none';
+  updateStats();
+  toast('Grade saved','success');
+}
+
+function saveAllEdits(){
+  const ids=Object.keys(pendingEdits);
+  ids.forEach(id=>{
+    const idx=GRADES.findIndex(g=>g.id===Number(id));
+    if(idx!==-1)GRADES[idx].grade=pendingEdits[id];
+  });
+  pendingEdits={};
+  document.getElementById('save-all-btn').style.display='none';
+  updateStats();
+  renderTeacherTable();
+  toast(`${ids.length} record(s) saved`,'success');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MANAGE STUDENTS TABLE
+// ─────────────────────────────────────────────────────────────────
+
+function renderStudentsMgmtTable(){
+  const students=USERS.filter(u=>u.role==='student');
+  const tbody=document.getElementById('students-mgmt-tbody');
+  if(!tbody)return;
+
+  if(!students.length){
+    tbody.innerHTML=`<tr><td colspan="4"><div class="empty"><div class="eicon">👤</div><p>No students yet. Upload a CSV to register students.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML=students.map(u=>{
+    const statusHtml=u.hasCustomPassword
+      ? `<span class="badge ba" style="font-size:.7rem">Custom</span>`
+      : `<span class="badge bb" style="font-size:.7rem">Default (ID)</span>`;
+    const initials=getInitials(u.name);
+    return `<tr>
+      <td style="color:var(--muted);font-size:.78rem">${u.id}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:26px;height:26px;border-radius:50%;background:var(--bg-hover);border:1px solid var(--border);
+               display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--amber-lt);flex-shrink:0">${initials}</div>
+          ${u.name}
+        </div>
+      </td>
+      <td>${statusHtml}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="openResetModal('${u.id}')">🔑 Set Password</button>
+        <button class="btn btn-sm" style="background:rgba(224,92,92,.1);border:1px solid rgba(224,92,92,.25);color:#e88" onclick="openDeleteModal('${u.id}')">🗑 Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// RESET STUDENT PASSWORD MODAL
+// ─────────────────────────────────────────────────────────────────
+
+let resetTargetId=null;
+
+function openResetModal(studentId){
+  const u=USERS.find(u=>u.id===studentId);
+  if(!u)return;
+  resetTargetId=studentId;
+  document.getElementById('rm-name').textContent=u.name;
+  document.getElementById('rm-id').textContent=`ID: ${u.id}`;
+  document.getElementById('rm-avatar').textContent=getInitials(u.name);
+  document.getElementById('rm-pass').value='';
+  document.getElementById('rm-confirm').value='';
+  hideAlert('rm-alert');
+  document.getElementById('reset-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('rm-pass').focus(),120);
+}
+
+function closeResetModal(){
+  document.getElementById('reset-modal').classList.remove('open');
+  resetTargetId=null;
+}
+
+function saveResetPassword(){
+  const pass   =document.getElementById('rm-pass').value;
+  const confirm=document.getElementById('rm-confirm').value;
+
+  if(!pass){showAlert('rm-alert','Please enter a password.','error');return}
+  if(pass.length<4){showAlert('rm-alert','Password must be at least 4 characters.','error');return}
+  if(pass!==confirm){showAlert('rm-alert','Passwords do not match.','error');return}
+
+  const u=USERS.find(u=>u.id===resetTargetId);
+  if(!u){showAlert('rm-alert','Student not found.','error');return}
+
+  u.hash=hashPass(pass);
+  u.hasCustomPassword=true;
+
+  closeResetModal();
+  renderStudentsMgmtTable();
+  toast(`Password updated for ${u.name}`,'success');
+}
+
+// Close reset modal on backdrop click
+document.getElementById('reset-modal').addEventListener('click',e=>{
+  if(e.target===e.currentTarget)closeResetModal();
+});
+
+// ─────────────────────────────────────────────────────────────────
+// DELETE STUDENT MODAL
+// ─────────────────────────────────────────────────────────────────
+
+let deleteTargetId=null;
+
+function openDeleteModal(studentId){
+  const u=USERS.find(u=>u.id===studentId);
+  if(!u)return;
+  deleteTargetId=studentId;
+
+  const gradeCount=GRADES.filter(g=>g.studentId===studentId).length;
+
+  document.getElementById('dm-name').textContent=u.name;
+  document.getElementById('dm-id').textContent=`ID: ${u.id}`;
+  document.getElementById('dm-avatar').textContent=getInitials(u.name);
+  document.getElementById('dm-grade-count').textContent=
+    gradeCount>0?`all ${gradeCount} of their grade record(s)`:'their account (no grade records found)';
+  document.getElementById('dm-confirm-input').value='';
+  document.getElementById('dm-confirm-input').placeholder=u.id;
+  hideAlert('dm-alert');
+
+  // Reset confirm button to disabled state
+  const btn=document.getElementById('dm-confirm-btn');
+  btn.disabled=true;
+  btn.style.opacity='.4';
+  btn.style.cursor='not-allowed';
+
+  document.getElementById('delete-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('dm-confirm-input').focus(),120);
+}
+
+function checkDeleteConfirm(){
+  const val=document.getElementById('dm-confirm-input').value.trim();
+  const u=USERS.find(u=>u.id===deleteTargetId);
+  const btn=document.getElementById('dm-confirm-btn');
+  const match=u&&val===u.id;
+  btn.disabled=!match;
+  btn.style.opacity=match?'1':'.4';
+  btn.style.cursor=match?'pointer':'not-allowed';
+}
+
+function confirmDelete(){
+  const u=USERS.find(u=>u.id===deleteTargetId);
+  if(!u)return;
+
+  const name=u.name;
+  const gradeCount=GRADES.filter(g=>g.studentId===deleteTargetId).length;
+
+  // Remove all their grade records
+  GRADES=GRADES.filter(g=>g.studentId!==deleteTargetId);
+
+  // Remove any pending edits for their grades
+  Object.keys(pendingEdits).forEach(id=>{
+    const grade=GRADES.find(g=>g.id===Number(id));
+    if(!grade)delete pendingEdits[id];
+  });
+
+  // Remove the user account
+  const userIdx=USERS.findIndex(u=>u.id===deleteTargetId);
+  if(userIdx!==-1)USERS.splice(userIdx,1);
+
+  closeDeleteModal();
+  renderTeacherDashboard();
+  toast(`${name} deleted (${gradeCount} record${gradeCount!==1?'s':''} removed)`,'success');
+}
+
+function closeDeleteModal(){
+  document.getElementById('delete-modal').classList.remove('open');
+  deleteTargetId=null;
+}
+
+// Close delete modal on backdrop click
+document.getElementById('delete-modal').addEventListener('click',e=>{
+  if(e.target===e.currentTarget)closeDeleteModal();
+});
+
+// ─────────────────────────────────────────────────────────────────
+// CSV UPLOAD
+// ─────────────────────────────────────────────────────────────────
+
+let csvFile=null;
+
+function onDragOver(e){e.preventDefault();document.getElementById('upload-zone').classList.add('drag')}
+function onDragLeave(){document.getElementById('upload-zone').classList.remove('drag')}
+function onDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f)setFile(f);
+}
+function onFileSelect(e){const f=e.target.files[0];if(f)setFile(f)}
+
+function setFile(f){
+  if(!f.name.endsWith('.csv')){toast('Only CSV files are accepted','error');return}
+  csvFile=f;
+  document.getElementById('file-name').textContent=`📄 ${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+  document.getElementById('upload-actions').style.display='flex';
+  document.getElementById('upload-result').style.display='none';
+}
+
+function clearFile(){
+  csvFile=null;pendingCSV=[];
+  document.getElementById('fileInput').value='';
+  document.getElementById('upload-actions').style.display='none';
+  document.getElementById('upload-result').style.display='none';
+}
+
+function parseCSVText(text){
+  const lines=text.trim().split(/\r?\n/);
+  if(lines.length<2)return{records:[],errors:['File is empty or has only a header row.']};
+
+  // Normalise header
+  const header=lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/\s+/g,'_'));
+  const idCol   =header.findIndex(h=>['student_id','studentid','id'].includes(h));
+  const nameCol =header.findIndex(h=>['name','student_name'].includes(h));
+  const subjCol =header.findIndex(h=>h==='subject');
+  const gradeCol=header.findIndex(h=>h==='grade');
+  // Optional password column
+  const passCol =header.findIndex(h=>['password','pass','pwd'].includes(h));
+
+  if([idCol,nameCol,subjCol,gradeCol].some(i=>i===-1)){
+    return{records:[],errors:['Missing required columns. Expected: Student ID, Name, Subject, Grade']};
+  }
+
+  const records=[];const errors=[];
+  lines.slice(1).forEach((line,i)=>{
+    if(!line.trim())return;
+    const cols=line.split(',').map(c=>c.trim().replace(/^"|"$/g,''));
+    const sid=cols[idCol],sname=cols[nameCol],subj=cols[subjCol],gradeRaw=cols[gradeCol];
+    if(!sid||!sname||!subj||gradeRaw===undefined){errors.push(`Row ${i+2}: missing fields`);return}
+    const grade=Number(gradeRaw);
+    if(isNaN(grade)||grade<0||grade>100){errors.push(`Row ${i+2}: invalid grade "${gradeRaw}"`);return}
+    // Grab password if column exists; fall back to undefined (caller handles default)
+    const password=passCol!==-1?(cols[passCol]||undefined):undefined;
+    records.push({studentId:sid,studentName:sname,subject:subj,grade,password});
+  });
+  return{records,errors,hasPasswordCol:passCol!==-1};
+}
+
+function previewCSV(){
+  if(!csvFile)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const{records,errors,hasPasswordCol}=parseCSVText(e.target.result);
+    pendingCSV=records;
+    const pc=document.getElementById('preview-content');
+    if(!records.length){
+      pc.innerHTML=`<div class="alert alert-error">⚠️ ${errors.join('<br>')}</div>`;
+    }else{
+      let html=`<p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">${records.length} records found${errors.length?` (${errors.length} skipped)`:''}</p>`;
+      if(hasPasswordCol) html+=`<div class="alert alert-info" style="margin-bottom:10px;font-size:.78rem">🔑 Password column detected — custom passwords will be applied.</div>`;
+      if(errors.length) html+=`<div class="alert alert-error" style="margin-bottom:10px;font-size:.78rem">⚠️ ${errors.join('<br>')}</div>`;
+      const pwCol=hasPasswordCol?'<th>Password</th>':'';
+      html+=`<div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Subject</th><th>Grade</th>${pwCol}</tr></thead><tbody>`;
+      html+=records.slice(0,20).map(r=>{
+        const pw=hasPasswordCol?`<td style="color:var(--muted)">${r.password?'••••••':'(default)'}</td>`:'';
+        return `<tr><td style="color:var(--muted);font-size:.78rem">${r.studentId}</td><td>${r.studentName}</td><td>${r.subject}</td><td>${r.grade}</td>${pw}</tr>`;
+      }).join('');
+      if(records.length>20)html+=`<tr><td colspan="${hasPasswordCol?5:4}" style="text-align:center;color:var(--muted);font-size:.78rem">…and ${records.length-20} more rows</td></tr>`;
+      html+='</tbody></table></div>';
+      pc.innerHTML=html;
+    }
+    document.getElementById('preview-modal').classList.add('open');
+  };
+  reader.readAsText(csvFile);
+}
+
+function processCSV(){
+  if(!csvFile&&!pendingCSV.length)return;
+  const btn=document.getElementById('process-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Processing…';
+
+  const doProcess=records=>{
+    if(!records.length){
+      showUploadResult('No valid records found in the CSV.','error');
+      btn.disabled=false;btn.innerHTML='Upload & Save';
+      return;
+    }
+
+    let newStudents=0;let updatedPasswords=0;
+    // Upsert records
+    records.forEach(r=>{
+      const existing=GRADES.findIndex(g=>g.studentId===r.studentId&&g.subject===r.subject);
+      if(existing!==-1){
+        GRADES[existing]={...GRADES[existing],...r};
+      }else{
+        GRADES.push({id:nextId++,...r});
+      }
+      // Register student user if not yet known
+      const existingUser=USERS.find(u=>u.id===r.studentId);
+      if(!existingUser){
+        // Use CSV password if provided, otherwise default to Student ID
+        const initialPass=r.password&&r.password.length>=1?r.password:r.studentId;
+        USERS.push({
+          id:r.studentId,username:r.studentId,
+          hash:hashPass(initialPass),
+          role:'student',name:r.studentName,
+          // Track whether a custom password was set so the UI can show status
+          hasCustomPassword:!!(r.password&&r.password.length>=1)
+        });
+        newStudents++;
+      } else if(r.password&&r.password.length>=1){
+        // Update password for existing student if CSV specifies one
+        existingUser.hash=hashPass(r.password);
+        existingUser.hasCustomPassword=true;
+        updatedPasswords++;
+      }
+    });
+
+    let msg=`✓ ${records.length} records uploaded successfully.`;
+    if(newStudents) msg+=` ${newStudents} new student(s) registered.`;
+    if(updatedPasswords) msg+=` ${updatedPasswords} password(s) updated.`;
+    showUploadResult(msg,'success');
+    clearFile();
+    pendingCSV=[];
+    renderTeacherDashboard();
+    btn.disabled=false;btn.innerHTML='Upload & Save';
+    toast(`${records.length} records imported`,'success');
+  };
+
+  if(pendingCSV.length){
+    doProcess(pendingCSV);
+  }else{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const{records,errors}=parseCSVText(e.target.result);
+      if(errors.length&&!records.length){
+        showUploadResult(errors.join(' | '),'error');
+        btn.disabled=false;btn.innerHTML='Upload & Save';
+        return;
+      }
+      doProcess(records);
+    };
+    reader.readAsText(csvFile);
+  }
+}
+
+function showUploadResult(msg,type){
+  const el=document.getElementById('upload-result');
+  el.className=`alert alert-${type}`;
+  el.innerHTML=msg;
+  el.style.display='flex';
+}
+
+function downloadSampleCSV(){
+  const csv=`Student ID,Name,Subject,Grade,Password\nSTU004,Diana Lim,Mathematics,85,diana2024\nSTU004,Diana Lim,Science,79,diana2024\nSTU004,Diana Lim,English,88,diana2024\nSTU005,Ethan Park,Mathematics,72,ethan2024\nSTU005,Ethan Park,Science,68,ethan2024\nSTU005,Ethan Park,English,76,ethan2024`;
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='sample_grades.csv';a.click();
+}
+
+// ─────────────────────────────────────────────────────────────────
+// STUDENT DASHBOARD
+// ─────────────────────────────────────────────────────────────────
+
+function renderStudentDashboard(){
+  if(!session.user||session.user.role!=='student')return;
+  const sid=session.user.id;
+  // SECURITY: filter strictly by the session user's ID
+  const myGrades=GRADES.filter(g=>g.studentId===sid);
+
+  if(!myGrades.length){
+    document.getElementById('report-grid').innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="eicon">📭</div><p>No grades available yet.</p></div>`;
+    document.getElementById('student-tbody').innerHTML='';
+    return;
+  }
+
+  const avg=myGrades.reduce((s,g)=>s+g.grade,0)/myGrades.length;
+  const high=Math.max(...myGrades.map(g=>g.grade));
+  const standing=avg>=90?'Excellent ⭐':avg>=80?'Good 👍':avg>=75?'Passing ✅':'Needs Work ⚠️';
+
+  document.getElementById('ss-avg').textContent=avg.toFixed(1);
+  document.getElementById('ss-subjects').textContent=myGrades.length;
+  document.getElementById('ss-high').textContent=high;
+  document.getElementById('ss-standing').textContent=standing;
+
+  // Report tiles
+  document.getElementById('report-grid').innerHTML=myGrades.map((g,i)=>{
+    const{letter,cls,color}=gradeInfo(g.grade);
+    return `<div class="subject-tile" style="animation-delay:${i*.07}s">
+      <div class="tile-name">${g.subject}</div>
+      <div class="tile-grade" style="color:${color}">${g.grade}</div>
+      <span class="tile-letter badge ${cls}">${letter}</span>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${g.grade}%;background:${color}"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Detail table
+  document.getElementById('student-tbody').innerHTML=myGrades.map(g=>{
+    const{letter,cls,color}=gradeInfo(g.grade);
+    return `<tr>
+      <td>${g.subject}</td>
+      <td style="font-weight:600;color:${color}">${g.grade}</td>
+      <td><span class="badge ${cls}">${letter}</span></td>
+      <td style="min-width:120px">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${g.grade}%;background:${color}"></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PROFILE MODAL
+// ─────────────────────────────────────────────────────────────────
+
+function getInitials(name){
+  return name.trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)||'T';
+}
+
+function updateNavAvatar(){
+  if(!session.user)return;
+  const initials=getInitials(session.user.name);
+  document.getElementById('t-username').textContent=session.user.name;
+  document.getElementById('t-avatar-nav').textContent=initials;
+}
+
+function openProfileModal(){
+  const u=session.user;
+  if(!u)return;
+  // Populate fields with current values
+  document.getElementById('pm-name').value=u.name;
+  document.getElementById('pm-username').value=u.username;
+  document.getElementById('pm-newpass').value='';
+  document.getElementById('pm-confirmpass').value='';
+  // Update avatar preview
+  document.getElementById('pm-avatar').textContent=getInitials(u.name);
+  document.getElementById('pm-name-display').textContent=u.name;
+  hideAlert('pm-alert');
+  document.getElementById('profile-modal').classList.add('open');
+
+  // Live avatar preview as user types name
+  document.getElementById('pm-name').oninput=function(){
+    const v=this.value.trim()||'T';
+    document.getElementById('pm-avatar').textContent=getInitials(v);
+    document.getElementById('pm-name-display').textContent=this.value||'—';
+  };
+}
+
+function closeProfileModal(){
+  document.getElementById('profile-modal').classList.remove('open');
+}
+
+function saveProfile(){
+  const newName    = document.getElementById('pm-name').value.trim();
+  const newUsername= document.getElementById('pm-username').value.trim();
+  const newPass    = document.getElementById('pm-newpass').value;
+  const confirmPass= document.getElementById('pm-confirmpass').value;
+
+  // Validate
+  if(!newName){
+    showAlert('pm-alert','Display name cannot be empty.','error'); return;
+  }
+  if(!newUsername){
+    showAlert('pm-alert','Username cannot be empty.','error'); return;
+  }
+  // Check username uniqueness (excluding current user)
+  const conflict=USERS.find(u=>u.username===newUsername&&u.id!==session.user.id);
+  if(conflict){
+    showAlert('pm-alert','That username is already taken.','error'); return;
+  }
+  // Password change validation
+  if(newPass||confirmPass){
+    if(newPass.length<4){
+      showAlert('pm-alert','Password must be at least 4 characters.','error'); return;
+    }
+    if(newPass!==confirmPass){
+      showAlert('pm-alert','Passwords do not match.','error'); return;
+    }
+  }
+
+  // Apply changes to the USERS array
+  const userIdx=USERS.findIndex(u=>u.id===session.user.id);
+  if(userIdx!==-1){
+    USERS[userIdx].name    =newName;
+    USERS[userIdx].username=newUsername;
+    if(newPass) USERS[userIdx].hash=hashPass(newPass);
+  }
+  // Update session
+  session.user.name    =newName;
+  session.user.username=newUsername;
+
+  // Refresh all name displays
+  updateNavAvatar();
+  document.getElementById('t-username').textContent=newName;
+
+  closeProfileModal();
+  toast('Profile updated successfully','success');
+}
+
+// Close profile modal on backdrop click
+document.getElementById('profile-modal').addEventListener('click',e=>{
+  if(e.target===e.currentTarget)closeProfileModal();
+});
+
+// ─────────────────────────────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────────────────────────────
+
+function closeModal(){document.getElementById('preview-modal').classList.remove('open')}
+document.getElementById('preview-modal').addEventListener('click',e=>{
+  if(e.target===e.currentTarget)closeModal();
+});
+
+// ─────────────────────────────────────────────────────────────────
+// UI HELPERS
+// ─────────────────────────────────────────────────────────────────
+
+function showAlert(id,msg,type){
+  const el=document.getElementById(id);
+  el.className=`alert alert-${type}`;
+  el.innerHTML=(type==='error'?'⚠️ ':'✓ ')+msg;
+  el.style.display='flex';
+}
+function hideAlert(id){document.getElementById(id).classList.add('alert-hidden')}
+
+let toastTimer;
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.className=`show t-${type}`;
+  el.innerHTML=(type==='success'?'✓ ':'⚠️ ')+msg;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// INIT: correct flex display for login page
+// ─────────────────────────────────────────────────────────────────
+document.getElementById('page-login').style.display='flex';
+</script>
+</body>
+</html>
